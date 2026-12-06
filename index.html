@@ -248,6 +248,17 @@ function salvarChamado(e){
   showToast('Chamado registrado com sucesso.');
   return false;
 }
+// Monta o HTML de uma linha da tabela de chamados a partir de um registro.
+// Extraído do loop principal para isolar a responsabilidade de renderização
+// de uma única linha (mais legível e mais fácil de testar isoladamente).
+function montarLinhaChamadoHtml(c){
+  return `<td>${c.desc}</td><td>${c.canal}</td>
+      <td><span class="badge ${c.grav}">${gravIcon[c.grav]} ${gravLabel[c.grav]}</span></td>
+      <td><span class="status-pill ${c.status}">${statusLabel[c.status]}</span></td>
+      <td>${c.data}</td>
+      <td>${c.status!=='RESOLVIDO' ? `<button class="btn btn-secondary" onclick="resolver(${c.id})">Marcar como resolvido</button>` : ''}</td>`;
+}
+
 function renderTabela(){
   const fg = document.getElementById('filtro-gravidade').value;
   const fs = document.getElementById('filtro-status').value;
@@ -255,11 +266,7 @@ function renderTabela(){
   tbody.innerHTML = '';
   chamados.filter(c => (!fg || c.grav===fg) && (!fs || c.status===fs)).forEach(c=>{
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${c.desc}</td><td>${c.canal}</td>
-      <td><span class="badge ${c.grav}">${gravIcon[c.grav]} ${gravLabel[c.grav]}</span></td>
-      <td><span class="status-pill ${c.status}">${statusLabel[c.status]}</span></td>
-      <td>${c.data}</td>
-      <td>${c.status!=='RESOLVIDO' ? `<button class="btn btn-secondary" onclick="resolver(${c.id})">Marcar como resolvido</button>` : ''}</td>`;
+    tr.innerHTML = montarLinhaChamadoHtml(c);
     tbody.appendChild(tr);
   });
 }
