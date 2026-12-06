@@ -1,0 +1,18 @@
+name: Uptime check
+
+on:
+  schedule:
+    # a cada 30 minutos
+    - cron: '*/30 * * * *'
+  workflow_dispatch: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar se o MVP está no ar (GitHub Pages)
+        run: |
+          URL="https://vmarins2005.github.io/addcyber-suporte-prototipo/"
+          echo "Checando $URL"
+          curl --fail --silent --show-error --max-time 10 "$URL" > /dev/null
+          echo "Status UP: $URL respondeu com sucesso."
