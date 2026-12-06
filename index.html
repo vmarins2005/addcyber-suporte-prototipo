@@ -248,15 +248,51 @@ function salvarChamado(e){
   showToast('Chamado registrado com sucesso.');
   return false;
 }
-// Monta o HTML de uma linha da tabela de chamados a partir de um registro.
-// Extraído do loop principal para isolar a responsabilidade de renderização
-// de uma única linha (mais legível e mais fácil de testar isoladamente).
-function montarLinhaChamadoHtml(c){
-  return `<td>${c.desc}</td><td>${c.canal}</td>
-      <td><span class="badge ${c.grav}">${gravIcon[c.grav]} ${gravLabel[c.grav]}</span></td>
-      <td><span class="status-pill ${c.status}">${statusLabel[c.status]}</span></td>
-      <td>${c.data}</td>
-      <td>${c.status!=='RESOLVIDO' ? `<button class="btn btn-secondary" onclick="resolver(${c.id})">Marcar como resolvido</button>` : ''}</td>`;
+// Cria uma célula de tabela com texto seguro (via textContent), para que uma
+// descrição de chamado contendo HTML ou script não seja interpretada como
+// markup pelo navegador (prevenção de XSS armazenado a partir de input do
+// usuário no formulário de registro de chamado).
+function criarCelulaTexto(texto){
+  const td = document.createElement('td');
+  td.textContent = texto;
+  return td;
+}
+
+// Monta uma linha completa da tabela de chamados a partir de um registro,
+// usando DOM/textContent em vez de concatenar HTML (ver correção de
+// segurança abaixo).
+function criarLinhaChamado(c){
+  const tr = document.createElement('tr');
+  tr.appendChild(criarCelulaTexto(c.desc));
+  tr.appendChild(criarCelulaTexto(c.canal));
+
+  const tdGrav = document.createElement('td');
+  const spanGrav = document.createElement('span');
+  spanGrav.className = `badge ${c.grav}`;
+  spanGrav.textContent = `${gravIcon[c.grav]} ${gravLabel[c.grav]}`;
+  tdGrav.appendChild(spanGrav);
+  tr.appendChild(tdGrav);
+
+  const tdStatus = document.createElement('td');
+  const spanStatus = document.createElement('span');
+  spanStatus.className = `status-pill ${c.status}`;
+  spanStatus.textContent = statusLabel[c.status];
+  tdStatus.appendChild(spanStatus);
+  tr.appendChild(tdStatus);
+
+  tr.appendChild(criarCelulaTexto(c.data));
+
+  const tdAcao = document.createElement('td');
+  if(c.status !== 'RESOLVIDO'){
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-secondary';
+    btn.textContent = 'Marcar como resolvido';
+    btn.addEventListener('click', ()=>resolver(c.id));
+    tdAcao.appendChild(btn);
+  }
+  tr.appendChild(tdAcao);
+
+  return tr;
 }
 
 function renderTabela(){
@@ -264,11 +300,8 @@ function renderTabela(){
   const fs = document.getElementById('filtro-status').value;
   const tbody = document.getElementById('tbody-chamados');
   tbody.innerHTML = '';
-  chamados.filter(c => (!fg || c.grav===fg) && (!fs || c.status===fs)).forEach(c=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = montarLinhaChamadoHtml(c);
-    tbody.appendChild(tr);
-  });
+  chamados.filter(c => (!fg || c.grav===fg) && (!fs || c.status===fs))
+    .forEach(c => tbody.appendChild(criarLinhaChamado(c)));
 }
 function filtrar(){ renderTabela(); }
 function resolver(id){
