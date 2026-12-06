@@ -63,6 +63,9 @@
   .screen{display:none;}
   .screen.active{display:block;}
   .toast{position:fixed;bottom:20px;right:20px;background:#111827;color:#fff;padding:12px 18px;border-radius:8px;display:none;}
+  .btn-sair-topo{position:fixed;top:16px;right:20px;background:transparent;border:1px solid #f87171;color:#f87171;
+    border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;min-height:44px;z-index:20;display:none;}
+  .btn-sair-topo:hover{background:#fee2e2;}
 </style>
 </head>
 <body>
@@ -74,8 +77,9 @@
     <button id="nav-resumo" class="active" onclick="showScreen('resumo')">Resumo</button>
     <button id="nav-registro" onclick="showScreen('registro')">Registrar chamado</button>
     <button id="nav-listagem" onclick="showScreen('listagem')">Ver todos os chamados</button>
-    <button onclick="doLogout()" style="margin-top:30px;color:#f87171;">Sair</button>
   </nav>
+
+  <button id="btn-sair-topo" class="btn-sair-topo" onclick="doLogout()">Sair</button>
 
   <main>
 
@@ -214,10 +218,12 @@ function doLogin(){
   document.getElementById('login-gate').classList.remove('active');
   document.getElementById('screen-resumo').classList.add('active');
   setActiveNav('nav-resumo');
+  document.getElementById('btn-sair-topo').style.display = 'block';
 }
 function doLogout(){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('login-gate').classList.add('active');
+  document.getElementById('btn-sair-topo').style.display = 'none';
 }
 function showScreen(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -298,15 +304,8 @@ function renderTabela(){
   const fs = document.getElementById('filtro-status').value;
   const tbody = document.getElementById('tbody-chamados');
   tbody.innerHTML = '';
-  filtrarChamados(chamados, fg, fs).forEach(c=>{
-    const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${c.desc}</td><td>${c.canal}</td>
-      <td><span class="badge ${c.grav}">${gravIcon[c.grav]} ${gravLabel[c.grav]}</span></td>
-      <td><span class="status-pill ${c.status}">${statusLabel[c.status]}</span></td>
-      <td>${c.data}</td>
-      <td>${c.status!=='RESOLVIDO' ? `<button class="btn btn-secondary" onclick="resolver(${c.id})">Marcar como resolvido</button>` : ''}</td>`;
-    tbody.appendChild(tr);
-  });
+  filtrarChamados(chamados, fg, fs)
+    .forEach(c => tbody.appendChild(criarLinhaChamado(c)));
 }
 function filtrar(){ renderTabela(); }
 function resolver(id){
