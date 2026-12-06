@@ -36,3 +36,18 @@ princípios SOLID) · React 18 + Next.js 14 (frontend) · PostgreSQL.
 Gravidade dos chamados nunca depende só de cor (texto + ícone + cor), áreas de
 toque mínimas de 44x44px, navegação por teclado com foco visível, contraste
 mínimo de 4.5:1.
+
+## Requisitos atendidos neste protótipo
+
+- **RF01 / RF02** — formulário de registro de chamado com validação de
+  campos obrigatórios (descrição e gravidade).
+- **RF03** — tela de resumo consolidado e listagem completa de chamados.
+- **RNF01** — portão de login antes do acesso ao sistema.
+- **RNF02** — validação client-side com mensagens de erro por campo.
+- **RNF03** — atualização de status (marcar como resolvido) sem recarregar
+  a página.
+- **Acessibilidade** — gravidade indicada por texto + ícone + cor; foco de
+  teclado sempre visível; áreas de toque de ao menos 44x44px; filtros com
+  rótulo associado; feedback de ações anunciado via `aria-live`.
+
+Ver `TESTES.md` para o roteiro de testes manuais dos 3 fluxos principais.
