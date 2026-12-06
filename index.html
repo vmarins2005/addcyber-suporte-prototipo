@@ -200,6 +200,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/logic.js"></script>
 <script>
 const chamados = [
   {id:1, desc:"Cliente relata erro 500 ao acessar relatório financeiro", canal:"E-mail", grav:"CRITICA", status:"ABERTO", data:"02/12/2026"},
@@ -208,10 +209,6 @@ const chamados = [
   {id:4, desc:"Erro ao exportar relatório em PDF", canal:"E-mail", grav:"MEDIA", status:"RESOLVIDO", data:"28/11/2026"},
   {id:5, desc:"Ícone quebrado na tela de configurações", canal:"Botão do app", grav:"BAIXA", status:"RESOLVIDO", data:"27/11/2026"}
 ];
-
-const gravIcon = {BAIXA:"●", MEDIA:"▲", ALTA:"◆", CRITICA:"❗"};
-const gravLabel = {BAIXA:"Baixa", MEDIA:"Média", ALTA:"Alta", CRITICA:"Crítica"};
-const statusLabel = {ABERTO:"Aberto", EM_ANALISE:"Em análise", RESOLVIDO:"Resolvido"};
 
 function doLogin(){
   document.getElementById('login-gate').classList.remove('active');
@@ -237,9 +234,10 @@ function salvarChamado(e){
   e.preventDefault();
   const desc = document.getElementById('f-desc').value.trim();
   const grav = document.getElementById('f-grav').value;
-  document.getElementById('err-desc').style.display = desc ? 'none':'block';
-  document.getElementById('err-grav').style.display = grav ? 'none':'block';
-  if(!desc || !grav) return false;
+  const { valido, descOk, gravOk } = validarChamado(desc, grav);
+  document.getElementById('err-desc').style.display = descOk ? 'none':'block';
+  document.getElementById('err-grav').style.display = gravOk ? 'none':'block';
+  if(!valido) return false;
   chamados.unshift({id:chamados.length+1, desc:desc, canal:document.getElementById('f-canal').selectedOptions[0].text,
     grav:grav, status:"ABERTO", data:"05/12/2026"});
   document.getElementById('f-desc').value='';
@@ -253,7 +251,7 @@ function renderTabela(){
   const fs = document.getElementById('filtro-status').value;
   const tbody = document.getElementById('tbody-chamados');
   tbody.innerHTML = '';
-  chamados.filter(c => (!fg || c.grav===fg) && (!fs || c.status===fs)).forEach(c=>{
+  filtrarChamados(chamados, fg, fs).forEach(c=>{
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${c.desc}</td><td>${c.canal}</td>
       <td><span class="badge ${c.grav}">${gravIcon[c.grav]} ${gravLabel[c.grav]}</span></td>

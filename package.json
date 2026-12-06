@@ -1,0 +1,9 @@
+{
+  "name": "addcyber-suporte-prototipo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Protótipo MVP de suporte pós-entrega da AddCyber",
+  "scripts": {
+    "test": "node --test --experimental-test-coverage tests/logic.test.js"
+  }
+}
