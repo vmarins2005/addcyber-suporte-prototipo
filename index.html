@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AddCyber Suporte - Protótipo MVP</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --primary:#2563eb; --primary-ink:#ffffff; --border:#e2e8f0;
+    --baixa:#15803d; --baixa-bg:#dcfce7;
+    --media:#a16207; --media-bg:#fef9c3;
+    --alta:#c2410c; --alta-bg:#ffedd5;
+    --critica:#b91c1c; --critica-bg:#fee2e2;
+    --focus:#2563eb;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);}
+  a:focus, button:focus, select:focus, input:focus, textarea:focus{outline:3px solid var(--focus); outline-offset:2px;}
+  .app{display:flex;min-height:100vh;}
+  nav.sidebar{width:230px;background:#111827;color:#fff;padding:20px 14px;flex-shrink:0;}
+  nav.sidebar h1{font-size:17px;margin:0 0 4px 0;}
+  nav.sidebar p{font-size:12px;color:#9ca3af;margin:0 0 24px 0;}
+  nav.sidebar button{display:block;width:100%;text-align:left;padding:12px 10px;margin-bottom:8px;
+    background:transparent;border:none;color:#e5e7eb;border-radius:8px;font-size:14px;cursor:pointer;min-height:44px;}
+  nav.sidebar button:hover{background:#1f2937;}
+  nav.sidebar button.active{background:var(--primary);color:#fff;font-weight:bold;}
+  main{flex:1;padding:28px 32px;max-width:1000px;}
+  h2{margin-top:0;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px;}
+  .login-box{max-width:360px;margin:60px auto;background:var(--panel);border:1px solid var(--border);
+    border-radius:10px;padding:28px;}
+  .login-box label{display:block;font-size:13px;margin:12px 0 4px;}
+  .login-box input{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;font-size:14px;}
+  .btn{background:var(--primary);color:var(--primary-ink);border:none;border-radius:8px;
+    padding:12px 18px;font-size:14px;font-weight:bold;cursor:pointer;min-height:44px;min-width:44px;}
+  .btn:hover{opacity:0.92;}
+  .btn-secondary{background:#e5e7eb;color:#111827;}
+  .error-msg{color:#b91c1c;font-size:13px;margin-top:10px;display:none;}
+  .summary-grid{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px;}
+  .summary-card{flex:1;min-width:150px;border-radius:10px;padding:16px;border:1px solid var(--border);}
+  .summary-card .num{font-size:28px;font-weight:bold;}
+  .summary-card .lbl{font-size:13px;display:flex;align-items:center;gap:6px;}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;}
+  .badge.BAIXA{background:var(--baixa-bg);color:var(--baixa);}
+  .badge.MEDIA{background:var(--media-bg);color:var(--media);}
+  .badge.ALTA{background:var(--alta-bg);color:var(--alta);}
+  .badge.CRITICA{background:var(--critica-bg);color:var(--critica);}
+  form .field{margin-bottom:16px;}
+  form label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px;}
+  form select, form textarea, form input{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;}
+  form .field-error{color:#b91c1c;font-size:12px;margin-top:4px;display:none;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border);}
+  th{color:var(--muted);font-size:12px;text-transform:uppercase;}
+  .status-pill{padding:3px 9px;border-radius:12px;font-size:12px;background:#e5e7eb;}
+  .status-pill.RESOLVIDO{background:#dcfce7;color:#15803d;}
+  .status-pill.ABERTO{background:#fee2e2;color:#b91c1c;}
+  .status-pill.EM_ANALISE{background:#fef9c3;color:#a16207;}
+  .filters{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+  .filters select{padding:8px;border:1px solid var(--border);border-radius:6px;}
+  .screen{display:none;}
+  .screen.active{display:block;}
+  .toast{position:fixed;bottom:20px;right:20px;background:#111827;color:#fff;padding:12px 18px;border-radius:8px;display:none;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <nav class="sidebar" aria-label="Navegação principal">
+    <h1>AddCyber Suporte</h1>
+    <p>Painel interno de chamados</p>
+    <button id="nav-resumo" class="active" onclick="showScreen('resumo')">Resumo</button>
+    <button id="nav-registro" onclick="showScreen('registro')">Registrar chamado</button>
+    <button id="nav-listagem" onclick="showScreen('listagem')">Ver todos os chamados</button>
+    <button onclick="doLogout()" style="margin-top:30px;color:#f87171;">Sair</button>
+  </nav>
+
+  <main>
+
+    <!-- LOGIN GATE -->
+    <div id="login-gate" class="screen active">
+      <div class="login-box">
+        <h2 style="margin-top:0;">Entrar</h2>
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" value="altencir@addcyber.com.br">
+        <label for="login-pass">Senha</label>
+        <input id="login-pass" type="password" value="senha-ficticia">
+        <div style="margin-top:18px;">
+          <button class="btn" onclick="doLogin()">Entrar</button>
+        </div>
+        <p class="error-msg" id="login-error">E-mail ou senha inválidos.</p>
+      </div>
+    </div>
+
+    <!-- TELA 1: RESUMO / MENU INICIAL -->
+    <div id="screen-resumo" class="screen">
+      <h2>Resumo do suporte</h2>
+      <div class="summary-grid">
+        <div class="summary-card" style="background:var(--critica-bg);">
+          <div class="num">1</div>
+          <div class="lbl">❗ Crítica</div>
+        </div>
+        <div class="summary-card" style="background:var(--alta-bg);">
+          <div class="num">3</div>
+          <div class="lbl">◆ Alta</div>
+        </div>
+        <div class="summary-card" style="background:var(--media-bg);">
+          <div class="num">2</div>
+          <div class="lbl">▲ Média</div>
+        </div>
+        <div class="summary-card" style="background:var(--baixa-bg);">
+          <div class="num">1</div>
+          <div class="lbl">● Baixa</div>
+        </div>
+      </div>
+      <div class="card">
+        <p style="margin-top:0;">Função prioritária:</p>
+        <button class="btn" onclick="showScreen('registro')">+ Registrar novo chamado</button>
+      </div>
+    </div>
+
+    <!-- TELA 2: REGISTRO / CLASSIFICAÇÃO -->
+    <div id="screen-registro" class="screen">
+      <h2>Registrar chamado</h2>
+      <div class="card">
+        <form onsubmit="return salvarChamado(event)">
+          <div class="field">
+            <label for="f-canal">Canal de origem</label>
+            <select id="f-canal">
+              <option value="EMAIL">E-mail</option>
+              <option value="GRAFANA">Grafana</option>
+              <option value="APP_BUTTON">Botão do app</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-desc">Descrição</label>
+            <textarea id="f-desc" rows="3" placeholder="Ex: Cliente relata erro 500 ao acessar relatório financeiro"></textarea>
+            <p class="field-error" id="err-desc">Descrição é obrigatória.</p>
+          </div>
+          <div class="field">
+            <label for="f-grav">Gravidade</label>
+            <select id="f-grav">
+              <option value="">Selecione...</option>
+              <option value="BAIXA">● Baixa</option>
+              <option value="MEDIA">▲ Média</option>
+              <option value="ALTA">◆ Alta</option>
+              <option value="CRITICA">❗ Crítica</option>
+            </select>
+            <p class="field-error" id="err-grav">Gravidade é obrigatória.</p>
+          </div>
+          <button type="submit" class="btn">Salvar chamado</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TELA 3: LISTAGEM / HISTÓRICO / MÉTRICAS -->
+    <div id="screen-listagem" class="screen">
+      <h2>Chamados</h2>
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="num">2d</div>
+          <div class="lbl">Tempo médio de resolução</div>
+        </div>
+        <div class="summary-card">
+          <div class="num">3</div>
+          <div class="lbl">Chamados esta semana</div>
+        </div>
+      </div>
+      <div class="filters">
+        <select id="filtro-gravidade" onchange="filtrar()">
+          <option value="">Todas as gravidades</option>
+          <option value="BAIXA">Baixa</option>
+          <option value="MEDIA">Média</option>
+          <option value="ALTA">Alta</option>
+          <option value="CRITICA">Crítica</option>
+        </select>
+        <select id="filtro-status" onchange="filtrar()">
+          <option value="">Todos os status</option>
+          <option value="ABERTO">Aberto</option>
+          <option value="EM_ANALISE">Em análise</option>
+          <option value="RESOLVIDO">Resolvido</option>
+        </select>
+      </div>
+      <div class="card" style="padding:0;overflow:auto;">
+        <table id="tabela-chamados">
+          <thead>
+            <tr><th>Descrição</th><th>Canal</th><th>Gravidade</th><th>Status</th><th>Criado em</th><th></th></tr>
+          </thead>
+          <tbody id="tbody-chamados"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast">Chamado atualizado.</div>
+
+<script>
+const chamados = [
+  {id:1, desc:"Cliente relata erro 500 ao acessar relatório financeiro", canal:"E-mail", grav:"CRITICA", status:"ABERTO", data:"02/12/2026"},
+  {id:2, desc:"Falha intermitente no login do app (reportada pelo botão)", canal:"Botão do app", grav:"ALTA", status:"EM_ANALISE", data:"01/12/2026"},
+  {id:3, desc:"Timeout em endpoint de consulta de pedidos", canal:"Grafana", grav:"ALTA", status:"ABERTO", data:"30/11/2026"},
+  {id:4, desc:"Erro ao exportar relatório em PDF", canal:"E-mail", grav:"MEDIA", status:"RESOLVIDO", data:"28/11/2026"},
+  {id:5, desc:"Ícone quebrado na tela de configurações", canal:"Botão do app", grav:"BAIXA", status:"RESOLVIDO", data:"27/11/2026"}
+];
+
+const gravIcon = {BAIXA:"●", MEDIA:"▲", ALTA:"◆", CRITICA:"❗"};
+const gravLabel = {BAIXA:"Baixa", MEDIA:"Média", ALTA:"Alta", CRITICA:"Crítica"};
+const statusLabel = {ABERTO:"Aberto", EM_ANALISE:"Em análise", RESOLVIDO:"Resolvido"};
+
+function doLogin(){
+  document.getElementById('login-gate').classList.remove('active');
+  document.getElementById('screen-resumo').classList.add('active');
+  setActiveNav('nav-resumo');
+}
+function doLogout(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('login-gate').classList.add('active');
+}
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  setActiveNav('nav-'+name);
+  if(name==='listagem') renderTabela();
+}
+function setActiveNav(id){
+  document.querySelectorAll('nav.sidebar button').forEach(b=>b.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+}
+function salvarChamado(e){
+  e.preventDefault();
+  const desc = document.getElementById('f-desc').value.trim();
+  const grav = document.getElementById('f-grav').value;
+  document.getElementById('err-desc').style.display = desc ? 'none':'block';
+  document.getElementById('err-grav').style.display = grav ? 'none':'block';
+  if(!desc || !grav) return false;
+  chamados.unshift({id:chamados.length+1, desc:desc, canal:document.getElementById('f-canal').selectedOptions[0].text,
+    grav:grav, status:"ABERTO", data:"05/12/2026"});
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-grav').value='';
+  showScreen('listagem');
+  showToast('Chamado registrado com sucesso.');
+  return false;
+}
+function renderTabela(){
+  const fg = document.getElementById('filtro-gravidade').value;
+  const fs = document.getElementById('filtro-status').value;
+  const tbody = document.getElementById('tbody-chamados');
+  tbody.innerHTML = '';
+  chamados.filter(c => (!fg || c.grav===fg) && (!fs || c.status===fs)).forEach(c=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${c.desc}</td><td>${c.canal}</td>
+      <td><span class="badge ${c.grav}">${gravIcon[c.grav]} ${gravLabel[c.grav]}</span></td>
+      <td><span class="status-pill ${c.status}">${statusLabel[c.status]}</span></td>
+      <td>${c.data}</td>
+      <td>${c.status!=='RESOLVIDO' ? `<button class="btn btn-secondary" onclick="resolver(${c.id})">Marcar como resolvido</button>` : ''}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+function filtrar(){ renderTabela(); }
+function resolver(id){
+  const c = chamados.find(x=>x.id===id);
+  if(c){ c.status='RESOLVIDO'; renderTabela(); showToast('Chamado marcado como resolvido.'); }
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(()=>{ t.style.display='none'; }, 2500);
+}
+</script>
+</body>
+</html>
